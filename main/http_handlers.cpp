@@ -43,6 +43,11 @@ esp_err_t stream_handler(httpd_req_t *req){
     }
 
     for(;;){
+        if (recognize_busy.load(std::memory_order_acquire)){
+            vTaskDelay(50);
+            continue;
+        }
+
         fb = esp_camera_fb_get();
         if (!fb){
             ESP_LOGE(CAMERA_TAG, "Camera capture failed");
